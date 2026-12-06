@@ -1,6 +1,8 @@
 # ZED-X20P RTK base and rover
 
-Two ESP32s form a radio correction link. The stationary base sends RTCM over LoRa. The rover feeds those corrections to its own ZED-X20P and outputs position over USB.
+The base station’s ESP32 dashboard makes it easy to prepare a survey for NOAA OPUS. Record raw observations from the ZED-X20P, download the capture, and convert it to RINEX in your browser.
+
+For real-time positioning, the base ESP32 sends RTCM corrections over LoRa to the rover ESP32. The rover’s ZED-X20P applies those corrections and streams its position over USB.
 
 [Base station](#base-station) · [Rover](#rover) · [Build one or both](#platformio-build-selection) · [Illustrated OPUS guide](docs/SURVEY.md)
 
