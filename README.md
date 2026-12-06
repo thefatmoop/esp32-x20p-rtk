@@ -36,7 +36,7 @@ For an antenna that stays on the same mount, you can do that survey once, review
 
 | Qty | Part | Detail |
 |---:|---|---|
-| 1 | Classic ESP32 D1 Mini / ESP-WROOM-32 board | PlatformIO board `wemos_d1_mini32`, with USB data cable |
+| 1 | WeMos D1 Mini ESP32 | PlatformIO board `wemos_d1_mini32`, with USB data cable |
 | 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871. Connect UART1 to the base ESP32. |
 | 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use coax with a TNC male plug at the antenna. Measure the antenna reference-point height above the mark. |
 | 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | SX1276 radio on the ESP32 SPI bus. Transmits RTCM corrections to the rover. |
@@ -48,12 +48,12 @@ For an antenna that stays on the same mount, you can do that survey once, review
 
 ```text
 GNSS survey antenna -- coax --> ZED-X20P antenna input
-ZED-X20P UART1                      ESP32 D1 Mini (base)
+ZED-X20P UART1                      WeMos D1 Mini ESP32 (base)
   TX (module pin 42)  ------------> GPIO16 / RX2
   RX (module pin 43)  <------------ GPIO17 / TX2
   GND                 ------------- GND
 
-NiceRF LoRa1276-915                 ESP32 (VSPI)
+NiceRF LoRa1276-915                 WeMos D1 Mini ESP32 (VSPI)
   SCK   <-------------------------- GPIO18
   MISO  --------------------------> GPIO19
   MOSI  <-------------------------- GPIO23
@@ -64,7 +64,7 @@ NiceRF LoRa1276-915                 ESP32 (VSPI)
   GND   --------------------------- GND
   ANT   --------------------------- matched LoRa antenna
 
-Adafruit #254 microSD               ESP32 (HSPI)
+Adafruit #254 microSD               WeMos D1 Mini ESP32 (HSPI)
   CS       <----------------------- GPIO25
   DI/MOSI  <----------------------- GPIO13 / TCK
   DO/MISO  -----------------------> GPIO32
@@ -117,7 +117,7 @@ The tree gives the mower a repeatable place in this yard. If a second rover need
 
 | Qty | Part | Detail |
 |---:|---|---|
-| 1 | Classic ESP32 D1 Mini / ESP-WROOM-32 board | Same board target as the base, with USB data cable for flashing |
+| 1 | WeMos D1 Mini ESP32 | Same board target as the base, with USB data cable for flashing |
 | 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871. UART1 receives corrections and the receiver USB port outputs NMEA. |
 | 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use coax with a TNC male plug at the antenna and mount it with a clear sky view. |
 | 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | Receives RTCM corrections. Use the same radio settings as the base. |
@@ -128,12 +128,12 @@ The tree gives the mower a repeatable place in this yard. If a second rover need
 
 ```text
 GNSS antenna -- coax --> ZED-X20P antenna input
-ZED-X20P UART1                      ESP32 D1 Mini (rover)
+ZED-X20P UART1                      WeMos D1 Mini ESP32 (rover)
   TX (module pin 42)  ------------> GPIO16 / RX2
   RX (module pin 43)  <------------ GPIO17 / TX2  (RTCM to receiver)
   GND                 ------------- GND
 
-NiceRF LoRa1276-915                 ESP32 (VSPI)
+NiceRF LoRa1276-915                 WeMos D1 Mini ESP32 (VSPI)
   SCK   <-------------------------- GPIO18
   MISO  --------------------------> GPIO19
   MOSI  <-------------------------- GPIO23
@@ -144,8 +144,8 @@ NiceRF LoRa1276-915                 ESP32 (VSPI)
   GND   --------------------------- GND
   ANT   --------------------------- matched LoRa antenna
 
-ESP32 USB    <--- USB data ---> computer       (firmware / console)
-ZED-X20P USB ---- USB NMEA ---> Raspberry Pi   (position output)
+WeMos D1 Mini ESP32 USB <--- USB data ---> computer       (firmware / console)
+ZED-X20P USB            ---- USB NMEA ---> Raspberry Pi   (position output)
 ```
 
 Use 3.3 V UART signals, leave `D_SEL` open/high, and follow the breakout’s supply specification. When the USB host powers the receiver, join the grounds and UART signals and keep independent regulator outputs separate. Fit the LoRa antenna before applying power.
