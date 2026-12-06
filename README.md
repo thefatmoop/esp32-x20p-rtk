@@ -39,7 +39,7 @@ For an antenna that stays on the same mount, you can do that survey once, review
 | 1 | Classic ESP32 D1 Mini / ESP-WROOM-32 board | PlatformIO board `wemos_d1_mini32`, with USB data cable |
 | 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871. Connect UART1 to the base ESP32. |
 | 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use coax with a TNC male plug at the antenna. Measure the antenna reference-point height above the mark. |
-| 1 each | SX1276 / RFM95-class LoRa module and matched antenna | 915 MHz-class module with DIO0 and PA_BOOST |
+| 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | SX1276 radio on the ESP32 SPI bus. Transmits RTCM corrections to the rover. |
 | 1 | [Adafruit MicroSD card breakout board+](https://www.adafruit.com/product/254) | Product 254. Connect to the base ESP32 over HSPI as shown below. |
 | 1 | 16 GB microSDHC card | Format as FAT32 and reserve it for survey recordings. |
 | 1 set | Power supply, wiring, enclosure, and stable antenna mount | The pictured base uses a USB power bank and tripod. Size the 3.3 V supply for radio transmit peaks. |
@@ -53,7 +53,7 @@ ZED-X20P UART1                      ESP32 D1 Mini (base)
   RX (module pin 43)  <------------ GPIO17 / TX2
   GND                 ------------- GND
 
-SX1276 / RFM95                      ESP32 (VSPI)
+NiceRF LoRa1276-915                 ESP32 (VSPI)
   SCK   <-------------------------- GPIO18
   MISO  --------------------------> GPIO19
   MOSI  <-------------------------- GPIO23
@@ -120,7 +120,7 @@ The tree gives the mower a repeatable place in this yard. If a second rover need
 | 1 | Classic ESP32 D1 Mini / ESP-WROOM-32 board | Same board target as the base, with USB data cable for flashing |
 | 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871. UART1 receives corrections and the receiver USB port outputs NMEA. |
 | 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use coax with a TNC male plug at the antenna and mount it with a clear sky view. |
-| 1 each | SX1276 / RFM95-class LoRa module and matched antenna | Match the base radio settings |
+| 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | Receives RTCM corrections. Use the same radio settings as the base. |
 | 1 set | Regulated supply, wiring, and mount | Common ground across ESP32, GNSS and radio |
 | Optional | USB host and second USB data cable | A Raspberry Pi can read NMEA from the receiver. The ESP32 runs the RTK link independently. |
 
@@ -133,7 +133,7 @@ ZED-X20P UART1                      ESP32 D1 Mini (rover)
   RX (module pin 43)  <------------ GPIO17 / TX2  (RTCM to receiver)
   GND                 ------------- GND
 
-SX1276 / RFM95                      ESP32 (VSPI)
+NiceRF LoRa1276-915                 ESP32 (VSPI)
   SCK   <-------------------------- GPIO18
   MISO  --------------------------> GPIO19
   MOSI  <-------------------------- GPIO23
