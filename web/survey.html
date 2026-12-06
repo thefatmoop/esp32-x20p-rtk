@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base OPUS Survey</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;color:#e9f4f0;background:#0b1317}body{margin:0}main{max-width:960px;margin:auto;padding:28px 20px}a{color:#7ae1b8}nav{display:flex;gap:20px;flex-wrap:wrap}h1{font-size:34px;margin:12px 0}h2{font-size:20px}p{color:#abc1b9}.card{border:1px solid #30443e;background:#14211f;padding:20px;border-radius:14px;margin:18px 0}.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}label{display:block;font-size:13px;color:#bbcec6}input,select,button{font:inherit;border:1px solid #425b52;border-radius:7px;padding:9px;background:#0b1713;color:#edf6f2}input,select{box-sizing:border-box;width:100%}button{cursor:pointer;margin:8px 8px 0 0}button.primary{background:#245c48}button:disabled{opacity:.45;cursor:default}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.metrics b{display:block;font-size:24px}.metrics span,small{font-size:13px;color:#a4bdb2}.status{white-space:pre-wrap;overflow-wrap:anywhere}.warn{color:#ffc47a}.recording{border-top:1px solid #30443e;padding:14px 0}.recording:first-child{border:0}.recording strong{overflow-wrap:anywhere}.recording p{margin:5px 0}.downloads{display:flex;gap:20px;flex-wrap:wrap}fieldset{border:0;padding:0;margin:0}@media(max-width:650px){.fields{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}h1{font-size:28px}}
+</style></head><body><main>
+<nav><a href="/">← Base dashboard</a></nav>
+<h1>OPUS survey recording</h1>
+<p>The base records raw GNSS measurements directly to its SD card. After recording starts, you can close this page, disconnect Wi-Fi, or turn off your computer. Keep the base powered and the antenna stationary. Return here to finish early or download a completed recording.</p>
+<section class="card" id="storage"><h2>SD card and receiver</h2>
+<div id="sdStatus" class="status" role="status" aria-live="polite">Checking SD card…</div>
+<p id="sdSpace">Used / free space: checking…</p>
+<p id="timeStatus">Checking GNSS time…</p>
+<button id="probe" disabled>Check SD card</button><button id="format" disabled>Format SD card…</button>
+<p><small>Recording requires a usable card and valid GNSS date and time. A missing card does not prevent normal base operation. If a detected card is full, unformatted, or cannot be used while idle, the base may format it automatically, erasing its files. Download recordings you want to keep.</small></p>
+</section>
+<section class="card"><h2>Antenna details</h2><fieldset id="setup"><div class="fields">
+<label>Mark name<input id="marker" value="BASE" maxlength="60"></label>
+<label>Antenna model + radome (NGS code)<input id="antenna" value="SFESPK6618H     NONE" maxlength="20" required></label>
+<label>ARP height above mark (meters)<input id="height" type="number" value="0" min="0" max="100" step="0.0001"></label>
+<label>Antenna serial (optional)<input id="antennaSerial" maxlength="20"></label>
+<label>Observer (optional)<input id="observer" maxlength="20"></label>
+<label>Receiver serial (optional)<input id="receiverSerial" maxlength="20"></label>
+</div></fieldset>
+<p><small>These details are saved with each new recording and used for local RINEX conversion. Editing them does not change a recording already in progress. Use the same antenna model and height when submitting to OPUS.</small></p>
+</section>
+<section class="card"><h2>Record to SD card</h2>
+<label>Automatically finish after (hours)<input id="captureHours" type="number" value="8.0" min="0.1" max="48" step="0.1" required></label>
+<p><small>For example, 1.5 hours is 90 minutes. The base enforces this limit even when no browser is connected. For OPUS static, collect at least 2 hours, preferably 4 or more. LoRa corrections pause during recording and resume after the receiver is restored.</small></p>
+<button id="start" class="primary" disabled>Start recording</button><button id="stop" disabled>Finish recording</button>
+<div class="metrics"><div><b id="duration">0:00:00</b><span>Recording span</span></div><div><b id="bytes">0 MB</b><span>UBX saved on SD</span></div><div><b id="epochs">0</b><span>RAWX epochs</span></div><div><b id="buffer">0 KB</b><span>Waiting for SD write</span></div></div>
+<div id="status" class="status" role="status" aria-live="polite">Checking the base…</div>
+<p id="quality" class="warn"></p>
+<p><small>Damaged receiver messages are skipped and reported while recording continues. A power loss can leave an interrupted recording; download its available data and diagnostics after restarting. Keep the diagnostic report with the original UBX.</small></p>
+</section>
+<section class="card"><h2>Recordings on the SD card</h2>
+<p><small>The last 10 surveys are retained. Starting another survey removes the oldest when needed. Times below are UTC. Finish recording before downloading or deleting. Deleting a recording removes its raw UBX and diagnostics from the SD card.</small></p>
+<div id="files">Checking recordings…</div>
+</section>
+<section class="card"><h2>Convert a completed recording</h2>
+<label>Downloaded raw UBX file<input id="input" type="file" accept=".ubx,.log,.bin"></label>
+<p><small>The SD recording is a binary <strong>.ubx</strong> file. Select it here to produce a RINEX observation <strong>.obs</strong> file. Conversion runs locally in your browser; the UBX is not uploaded to the ESP32 or NOAA.</small></p>
+<label>Capture diagnostic report (optional; restores antenna details)<input id="reportInput" type="file" accept=".json,application/json"></label>
+<p><label>RINEX version<select id="rinexVersion" aria-describedby="rinexNote"><option value="2.11" selected>2.11 — production OPUS / GPS L1 + L2</option><option value="3.04">3.04 — OPUS beta / multi-GNSS + L5</option></select></label></p>
+<div class="fields"><label>Observation interval<select id="interval"><option value="30" selected>30 seconds — smaller OPUS file</option><option value="10">10 seconds</option><option value="0">Original epochs — full recording</option></select></label><label>Download format<select id="compression"><option value="gzip" selected>Compressed RINEX (.gz)</option><option value="plain">Uncompressed RINEX</option></select></label></div>
+<p id="rinexNote"><small>Default 2.11 uses the GPS L1/L2 format validated with production OPUS. Version 3.04 retains supported signals from multiple constellations, including recorded L5, for OPUS beta testing. Both exports use the same UBX. Check the destination site's current requirements before submitting.</small></p>
+<p><small>30-second output retains observations across the full recording span and reduces upload size. Loss-of-lock flags are carried across omitted epochs. Gzip compresses the file without changing its measurements. The original UBX always retains all recorded epochs.</small></p>
+<div id="convertStatus" class="status" role="status" aria-live="polite">Select a downloaded UBX file.</div>
+<p id="convertQuality" class="warn"></p>
+<button id="rinex" disabled>Download RINEX 2.11</button><button id="report" disabled>Download conversion report</button>
+<p><a href="https://www.ngs.noaa.gov/OPUS/" target="_blank" rel="noopener">Production OPUS</a> · <a href="https://beta.ngs.noaa.gov/OPUS/" target="_blank" rel="noopener">OPUS beta</a>. Review its settings, reference frame and data-sharing terms before submitting. RINEX output can be larger than the raw UBX.</p>
+<p><small>After reviewing your OPUS result, open <a href="/base-position">Base antenna position</a> to save the antenna coordinate or choose survey-in for future power-ups.</small></p>
+</section><script src="/rinex.js"></script><script src="/survey.js"></script></main></body></html>

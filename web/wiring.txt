@@ -1,0 +1,52 @@
+ESP32 RTK BASE STATION — WIRING
+===============================
+Board: classic ESP32 mini kit / ESP-WROOM-32.
+GPIO numbers are ESP32 GPIO numbers, not physical header positions.
+Turn off power before changing wiring. All modules share GND.
+
+GNSS: u-blox ZED-X20P UART1 (3.3 V signal levels)
+------------------------------------------------
+GNSS UART1 TX  ---------------- ESP32 IO16 / GPIO16 (RX)
+GNSS UART1 RX  ---------------- ESP32 IO17 / GPIO17 (TX)
+GNSS GND       ---------------- Common GND
+GNSS power     ---------------- Supply required by your GNSS breakout board
+                                (check its own power input specification)
+Do not connect a 5 V UART signal to the ESP32 or GNSS UART pins.
+
+LoRa: SX1276 / RFM95 class module — VSPI
+----------------------------------------
+Radio SCK      ---------------- ESP32 IO18 / GPIO18
+Radio MISO     ---------------- ESP32 IO19 / GPIO19
+Radio MOSI     ---------------- ESP32 IO23 / GPIO23
+Radio NSS / CS ---------------- ESP32 IO5  / GPIO5
+Radio RESET    ---------------- ESP32 IO26 / GPIO26
+Radio DIO0     ---------------- ESP32 IO27 / GPIO27
+Radio VCC      ---------------- Regulated 3.3 V (never 5 V for a bare module)
+Radio GND      ---------------- Common GND
+Connect the appropriate antenna before transmitting.
+
+SD card: Adafruit #254 "5V ready Micro-SD Breakout board+" — HSPI
+----------------------------------------------------------------
+SD CD          ---------------- Unconnected (optional card detection)
+SD CS          ---------------- ESP32 IO25 / GPIO25
+SD DI / MOSI   ---------------- ESP32 TCK  / GPIO13
+SD DO / MISO   ---------------- ESP32 IO32 / GPIO32
+SD CLK         ---------------- ESP32 TMS  / GPIO14
+SD GND         ---------------- Common GND
+SD 3V          ---------------- Unconnected when using its 5V input
+SD 5V          ---------------- Regulated 5 V supply
+
+TCK is GPIO13. TMS is GPIO14. These board labels are JTAG aliases.
+The ESP32 header labelled CLK is a different pin used by internal flash;
+DO NOT connect the SD clock to that CLK header.
+On this mini kit, verify the pin labelled VCC measures approximately 5 V
+relative to GND before using it as the breakout's 5 V supply. VCC is a
+power pin, not a GPIO. Do not connect a 5 V power supply to a GPIO.
+
+The SD card and radio use separate SPI controllers and separate wires.
+Do not share their CS pins. Keep SPI wires short and firmly connected.
+Use a stable supply with enough current for ESP32 Wi-Fi, GNSS and radio.
+
+Storage: 16 GB SDHC card, FAT32. Survey files reside in the card root.
+Recording does not depend on a browser connection. Keep the base powered
+and antenna stationary. Download the UBX and diagnostic files afterward.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base position · X20P</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1013;--card:#121a1f;--line:#243039;--text:#edf5f2;--muted:#a4b7b0;--mint:#58d6a7;--amber:#f2bd66;--red:#ff7a78}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#17352f,transparent 35rem),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:850px;margin:auto;padding:30px 20px 50px}a{color:var(--mint)}nav{display:flex;gap:20px;flex-wrap:wrap}.eyebrow{color:var(--mint);letter-spacing:.13em;font-size:12px;text-transform:uppercase;margin-top:30px}h1{font-size:36px;line-height:1.2;margin:6px 0 12px;letter-spacing:-.03em}h2{font-size:17px;margin:0 0 8px}p{margin:8px 0 16px}.muted,small{color:var(--muted)}.card{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:20px}.status{padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:#101b19;margin-top:22px;overflow-wrap:anywhere}.status strong{display:block;color:var(--mint)}#saved-detail{color:var(--muted);font-size:14px}fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:17px;font-weight:700;margin-bottom:12px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{display:block;padding:16px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.choice:has(input:checked){border-color:var(--mint);background:#15372d}.choice strong{margin-left:5px}.choice small{display:block;margin-top:6px}input[type=radio]{accent-color:var(--mint)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.field{display:block;margin-top:14px}.field input,.field select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #42534e;border-radius:8px;background:#0b1114;color:var(--text);font:inherit}.grid .field{margin:0}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.note{border-left:3px solid var(--amber);padding:2px 0 2px 14px;color:var(--muted);margin-top:18px}.accuracy{max-width:290px}button{margin-top:22px;padding:12px 18px;border:1px solid var(--mint);border-radius:9px;background:var(--mint);color:#09271d;font:inherit;font-weight:750;cursor:pointer}button:disabled{opacity:.5;cursor:default}#result{min-height:1.5em;margin-top:12px;overflow-wrap:anywhere}.warn{color:var(--amber)}.bad{color:var(--red)}.ok{color:var(--mint)}[hidden]{display:none!important}@media(max-width:620px){main{padding:22px 14px 36px}.card{padding:17px}.choices,.grid{grid-template-columns:1fr}h1{font-size:30px}button{width:100%}}
+</style>
+<script src="/base-position.js" defer></script>
+</head>
+<body><main>
+<nav><a href="/">← Base dashboard</a><a href="/survey">OPUS recording</a></nav>
+<div class="eyebrow">X20P RTK base</div><h1>Base antenna position</h1>
+<p class="muted">Choose how the base establishes the antenna position used for corrections. Your saved choice survives power loss and firmware updates through the web UI.</p>
+<div class="status" role="status"><strong id="saved-mode">Loading saved setting…</strong><div id="saved-detail">Connecting to the base.</div></div>
+<form id="position-form" class="card">
+<fieldset id="position-fields" disabled><legend>Position on startup</legend>
+<div class="choices">
+<label class="choice"><input type="radio" name="mode" value="survey_in" checked><strong>Survey-in</strong><small>Start a new survey-in after each power-up. Uses the existing accuracy target and timeout fallback.</small></label>
+<label class="choice"><input type="radio" name="mode" value="fixed"><strong>Specified antenna position</strong><small>Use a previously surveyed coordinate on every power-up. No survey-in wait.</small></label>
+</div>
+<div id="survey-fields"><p class="note">Survey-in runs for at least 120 seconds with a 2 m target. At five minutes, the latest usable mean is fixed for that boot. The next power-up starts a new survey-in.</p></div>
+<fieldset id="fixed-fields" hidden disabled>
+<label class="field">Coordinate format<select id="format" name="format"><option value="ecef">ECEF X / Y / Z (meters)</option><option value="geodetic">Latitude / longitude / height</option></select></label>
+<div class="note">Enter the <strong>antenna reference point (ARP)</strong> position. For a standard GNSS/ITRF base using OPUS, use the <strong>ITRF2020 column</strong>. The form does not transform coordinate frames. A zero ARP height in OPUS gives the antenna position; a nonzero height gives the mark below it.</div>
+<fieldset id="ecef-fields"><div class="grid">
+<label class="field">X (m)<input id="x" name="x" type="number" step="0.0001" min="-7000000" max="7000000" required></label>
+<label class="field">Y (m)<input id="y" name="y" type="number" step="0.0001" min="-7000000" max="7000000" required></label>
+<label class="field">Z (m)<input id="z" name="z" type="number" step="0.0001" min="-7000000" max="7000000" required></label>
+</div></fieldset>
+<fieldset id="geodetic-fields" hidden disabled><div class="grid">
+<label class="field">Latitude (decimal °)<input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" required></label>
+<label class="field">Longitude (decimal °)<input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" required></label>
+<label class="field">Ellipsoid height (m)<input id="height" name="height" type="number" step="any" min="-1000" max="100000" required></label>
+</div><p class="muted">Use negative longitude west of Greenwich and negative latitude south of the equator. Enter EL HGT from OPUS; ORTHO HGT is a different height reference.</p></fieldset>
+<label class="field accuracy">Estimated position accuracy (m)<input id="accuracy" name="accuracy" type="number" step="0.0001" min="0.0001" max="1000" value="0.2" required><small>Use an estimate from your survey. This value does not improve the coordinate.</small></label>
+<p class="muted">Keep the antenna at this location while using the saved coordinate. Switching to survey-in retains these entries for later reuse.</p>
+</fieldset>
+<button id="save" type="submit">Save and start survey-in</button>
+</fieldset>
+<div id="result" role="status" aria-live="polite"></div>
+</form>
+<p class="muted">Saving applies the mode immediately and briefly pauses corrections. Position changes are unavailable during an OPUS recording.</p>
+</main></body></html>

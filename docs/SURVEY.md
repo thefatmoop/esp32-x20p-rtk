@@ -1,0 +1,57 @@
+# From power-up to an OPUS submission
+
+These full-screen examples show the firmware with saved session data and the NOAA upload form. The six-minute bench capture demonstrates the controls. For a production OPUS Static occupation, plan for 2–48 hours with the antenna stationary. [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/)
+
+## 1. Power up the base
+
+Join **RTK-BASE** using the release setup password **x20p-base-setup**. Open `http://192.168.4.1/`. The receiver begins its configured positioning mode.
+
+![Power up the base](survey/01-power-up.png)
+
+## 2. Open the survey page
+
+Scroll to **OPUS survey recording** and select **Open survey page**.
+
+![Open the survey page](survey/02-open-survey.png)
+
+## 3. Check readiness
+
+Wait for **SD card ready** and **GNSS date and time are ready**.
+
+![Check readiness](survey/03-survey-readiness.png)
+
+## 4. Start recording
+
+Enter the actual antenna model and radome, the measured antenna reference point height above the mark, and the duration. Select **Start recording**.
+
+![Start recording](survey/04-start-recording.png)
+
+## 5. Confirm capture
+
+Look for **Recording to SD card** and increasing **RAWX epochs** and saved bytes. The ESP32 keeps recording if you close the browser.
+
+![Confirm capture](survey/05-recording-active.png)
+
+## 6. Download the recording
+
+When the timer finishes, or after **Finish recording**, select **Download raw UBX** and **Download diagnostics** for the completed session.
+
+![Download the recording](survey/06-download-recording.png)
+
+## 7. Convert UBX to RINEX in your browser
+
+On the same page, select the downloaded UBX and matching JSON. The JSON restores antenna details. For the production workflow, use **RINEX 2.11** and **30 seconds**, then **Download RINEX 2.11**. Conversion runs on your device using the JavaScript served by the ESP32.
+
+![Convert UBX to RINEX in your browser](survey/07-convert-rinex.png)
+
+## 8. Open NOAA OPUS
+
+Switch to an internet connection and open [production OPUS](https://www.ngs.noaa.gov/OPUS/).
+
+![Open NOAA OPUS](survey/08-noaa-landing.png)
+
+## 9. Submit the observation file
+
+Choose the converted RINEX file, select the same antenna and radome, enter the actual height in meters and your email, then choose the processing mode for your observation span. OPUS emails the result.
+
+![Submit the observation file](survey/09-noaa-upload.png)
