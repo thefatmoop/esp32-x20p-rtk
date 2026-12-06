@@ -112,6 +112,8 @@ Each rover receives the base’s RTCM stream over LoRa, reassembles and checks t
 
 <img src="docs/photos/rover.jpg" alt="Mobile rover with a disc GNSS antenna mounted above the blue electronics enclosure" width="720">
 
+*Third-generation autonomous mower with four-wheel, non-skid-steer drive and Kalman fusion of GNSS, IMU, wheel odometry, and lidar-inertial odometry for robust positioning in GNSS-denied areas.*
+
 ### Relative RTK without an OPUS survey
 
 For some mowing sessions, I let the **base** survey itself in, wait for a fixed RTK solution at the **rover**, then back the mower against the same tree in the same spot and orientation. That parked position is known in the mower’s saved map. The mower software calculates the difference between the saved position and today’s measured position and applies that offset throughout the session.
