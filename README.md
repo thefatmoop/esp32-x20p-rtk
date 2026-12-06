@@ -26,7 +26,9 @@ NOAA’s **Online Positioning User Service (OPUS)** uses observations from a sta
 
 For an antenna that stays on the same mount, you can do that survey once, review the solution, then choose **Base antenna position → Specified antenna position** on the dashboard. Save the **antenna reference point** coordinate in the intended frame. If you gave OPUS a nonzero antenna height, its mark is below the antenna, so account for that height before entering the antenna coordinate. The base can now reuse that position after restarts, keeping rover tracks and mapped boundaries tied to the same reference. A moved antenna needs its new position.
 
-**OPUS is optional.** For work in one yard, the base can run **survey-in**, estimate its own position, and start sending corrections. A fresh survey-in can shift the map origin between sessions. The mower example below shows how a repeatable physical reference can absorb that shift.
+**When two bases must agree, or a rover needs an absolute position, survey each base in the same reference frame.** Imagine parking a rover on the same mark and switching its correction source from Base A to Base B. Each base occupies a different spot and should broadcast its own surveyed antenna coordinate. RTK resolves the rover’s displacement from the selected base. Combining that displacement with an OPUS-derived base coordinate places the rover in the shared geodetic frame. The two rover readings should then agree within the uncertainty of the base surveys and rover fixes. Use a consistent frame and coordinate epoch across stations, and check the result on a common mark.
+
+**OPUS is optional for a local map.** For work in one yard, the base can run **survey-in**, estimate its own position, and start sending corrections. A fresh survey-in can shift the map origin between sessions. The mower example below shows how a repeatable physical reference can absorb that shift.
 
 ### Base bill of materials
 
@@ -105,6 +107,8 @@ mower position = current Cartesian position + offset
 ```
 
 For example, if the parked antenna belongs at (12.0, 8.0) m in the map and reads (12.7, 7.6) m today, add (-0.7, +0.4) m to each position this session. Use the same projection, axis directions, and point on the mower each time. Returning with the same heading matters when the GNSS antenna sits forward of the bumper touching the tree. A single reference point corrects translation only. The mower software must already know the map orientation, or establish it using heading or a second known point. This alignment happens on the mower’s host after it receives GNSS output.
+
+The tree gives the mower a repeatable place in this yard. If a second rover needs to report the same latitude and longitude there, or if the mower must follow boundaries surveyed by another system, use base coordinates tied to the same geodetic frame as those data. That is where an OPUS-surveyed base earns its keep: its corrections let each rover carry the shared reference into its own position solution.
 
 ### Rover bill of materials
 
