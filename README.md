@@ -2,7 +2,7 @@
 
 NOAA OPUS lets you survey the position of a stationary GNSS base against established reference stations. Saving that position helps rover coordinates stay consistent across restarts and agree with other bases and maps in the same reference frame. Follow the [Illustrated OPUS guide](docs/SURVEY.md) to record a survey, convert it, and submit it to NOAA.
 
-**This project’s main contribution is a UBX-to-RINEX converter that runs entirely in your web browser.** The ESP32 serves the recording controls and converter from its own webpage. Capture raw u-blox observations on the base’s SD card, download the UBX file, then select it on that page to produce RINEX. Once the firmware is installed, a modern browser is all you need for recording, download, and conversion.
+**This project’s main contribution is a UBX-to-RINEX converter that runs entirely in your web browser.** **The ESP32 serves the recording controls and converter from its own webpage.** Capture raw u-blox observations on the base’s SD card, download the UBX file, then select it on that page to produce RINEX. Once the firmware is installed, a modern browser is all you need for recording, download, and conversion.
 
 **Recording continues offline with no computer or phone connected.** After you start a session, the ESP32 writes observations directly to the base’s SD card and enforces the selected recording duration. You can close the browser, disconnect Wi-Fi, or turn off your computer. Keep the base powered and the antenna stationary, then reconnect later to download the recording.
 
