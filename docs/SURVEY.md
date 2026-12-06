@@ -1,5 +1,7 @@
 # From power-up to an OPUS submission
 
+**What you get:** NOAA compares your stationary recording with reference-station observations and emails a coordinate and quality report. With a permanent base, you can save the reviewed antenna position and reuse it at each restart. For relative work, the base’s built-in survey-in can also start the RTK link. The [base and rover guide](../README.md) explains both approaches, including a mower that aligns its local map to a tree.
+
 These full-screen examples show the firmware with saved session data and the NOAA upload form. The six-minute bench capture demonstrates the controls. For a production OPUS Static occupation, plan for 2–48 hours with the antenna stationary. [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/)
 
 ## 1. Power up the base

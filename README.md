@@ -18,6 +18,16 @@ In field validation, RINEX 2.11 exports at 10-second and 30-second intervals fro
 
 <img src="docs/photos/base.jpg" alt="Tripod-mounted base with survey antenna, electronics enclosure and USB power bank" width="420">
 
+### Why survey a stationary base with OPUS?
+
+RTK measures the rover’s position relative to the base. The coordinate the base broadcasts anchors that measurement on the map. If the base’s assigned position shifts a meter east, nearby rover positions can shift roughly a meter east too, even while the rover reports an RTK fixed solution.
+
+NOAA’s **Online Positioning User Service (OPUS)** uses observations from a stationary antenna and continuously operating reference stations to estimate the position of your survey mark in a published geodetic reference frame. You upload the RINEX file after the recording finishes. NOAA processes it and emails a position and quality report. The real-time LoRa link works independently of this service. [How NOAA OPUS works](https://www.ngs.noaa.gov/OPUS/about.jsp)
+
+For an antenna that stays on the same mount, you can do that survey once, review the solution, then choose **Base antenna position → Specified antenna position** on the dashboard. Save the **antenna reference point** coordinate in the intended frame. If you gave OPUS a nonzero antenna height, its mark is below the antenna, so account for that height before entering the antenna coordinate. The base can now reuse that position after restarts, keeping rover tracks and mapped boundaries tied to the same reference. A moved antenna needs its new position.
+
+**OPUS is optional.** For work in one yard, the base can run **survey-in**, estimate its own position, and start sending corrections. A fresh survey-in can shift the map origin between sessions. The mower example below shows how a repeatable physical reference can absorb that shift.
+
 ### Base bill of materials
 
 | Qty | Part | Detail |
@@ -79,6 +89,22 @@ Use a dedicated card with room for the session. The firmware can automatically f
 The rover receives RTCM fragments over LoRa, reassembles and checks the frames, and sends the corrections to its own ZED-X20P. Connect the receiver’s USB port to a Raspberry Pi or another host for **10 Hz NMEA GGA and RMC**.
 
 <img src="docs/photos/rover.jpg" alt="Mobile rover with a disc GNSS antenna mounted above the blue electronics enclosure" width="720">
+
+### Field example: align a mowing session to a tree
+
+For some mowing sessions, the operator lets the **base** survey itself in, waits for a fixed RTK solution at the **rover**, then backs the mower against the same tree in the same spot and orientation. That parked pose has a known position in the mower’s saved map. The mower software uses the difference between the saved position and today’s measured position as a translation for the session.
+
+```text
+Rover latitude / longitude / height
+    -> convert to local Cartesian meters on the map's axes
+    -> add this session's offset
+    -> position in the mower's autonomous operating coordinate system
+
+offset         = saved position at tree - measured position at tree
+mower position = current Cartesian position + offset
+```
+
+For example, if the parked antenna belongs at (12.0, 8.0) m in the map and reads (12.7, 7.6) m today, add (-0.7, +0.4) m to each position this session. Use the same projection, axis directions, and point on the mower each time. Returning with the same heading matters when the GNSS antenna sits forward of the bumper touching the tree. A single reference point corrects translation only. The mower software must already know the map orientation, or establish it using heading or a second known point. This alignment happens on the mower’s host after it receives GNSS output.
 
 ### Rover bill of materials
 
