@@ -24,7 +24,7 @@ Wait for **SD card ready** and **GNSS date and time are ready**.
 
 ## 4. Start recording
 
-Enter the actual antenna model and radome, the measured antenna reference point height above the mark, and the duration. Select **Start recording**.
+For the pictured SparkFun SPK6618H, the survey page defaults to NGS antenna model `SFESPK6618H` and radome `NONE`. If you use another antenna, enter its model and radome. Measure the vertical height from the survey mark to the antenna reference point, enter that height in meters, choose the duration, and select **Start recording**.
 
 ![Start recording](survey/04-start-recording.png)
 
