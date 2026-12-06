@@ -95,7 +95,7 @@ The rover receives RTCM fragments over LoRa, reassembles and checks the frames, 
 
 <img src="docs/photos/rover.jpg" alt="Mobile rover with a disc GNSS antenna mounted above the blue electronics enclosure" width="720">
 
-### Field example: align a mowing session to a tree
+### Field example without opus survey: align relative RTK a mowing session to a tree
 
 For some mowing sessions, the operator lets the **base** survey itself in, waits for a fixed RTK solution at the **rover**, then backs the mower against the same tree in the same spot and orientation. That parked pose has a known position in the mower’s saved map. The mower software uses the difference between the saved position and today’s measured position as a translation for the session.
 
