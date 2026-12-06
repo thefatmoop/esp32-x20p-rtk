@@ -1,6 +1,6 @@
 # ZED-X20P RTK base and rover
 
-NOAA OPUS lets you survey the position of a stationary GNSS base against established reference stations. Saving that position helps rover coordinates stay consistent across restarts and agree with other bases and maps in the same reference frame. Follow the [Illustrated OPUS guide](docs/SURVEY.md) to record a survey, convert it, and submit it to NOAA.
+NOAA [OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp#accuracy) lets you survey the position of a stationary GNSS base against established reference stations. Saving that position helps rover coordinates stay consistent across restarts and agree with other bases and maps in the same reference frame. Follow the [Illustrated OPUS guide](docs/SURVEY.md) to record a survey, convert it, and submit it to NOAA.
 
 **This project’s main contribution is a UBX-to-RINEX converter that runs entirely in your web browser.** **The ESP32 serves the recording controls and converter from its own webpage.** Capture raw u-blox observations on the base’s SD card, download the UBX file, then select it on that page to produce RINEX. Once the firmware is installed, a modern browser is all you need for recording, download, and conversion.
 
