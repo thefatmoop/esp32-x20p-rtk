@@ -1,63 +1,54 @@
 # ZED-X20P RTK base and rover
 
-NOAA [OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) lets you determine a stationary GNSS base’s position using established reference stations. Saving and reusing that position helps rover coordinates stay consistent across restarts and agree with other bases and maps in the same reference frame. Follow the [Illustrated OPUS guide](docs/SURVEY.md) to record raw observations, convert them to RINEX, and submit the file to NOAA.
+**This project’s main contribution is a validated UBX-to-RINEX converter that runs entirely in your browser.** [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) uses the resulting RINEX file to determine your base position so rover tracks line up across sessions. Follow the [Illustrated OPUS guide](docs/SURVEY.md) from power-up to saved coordinates.
 
-**This project’s main contribution is a validated UBX-to-RINEX converter that runs entirely in your web browser.** **The ESP32 serves the recording controls and converter from its own webpage.** Capture raw u-blox observations on the base’s SD card, download the UBX file, then select it on that page to produce RINEX. Once the firmware is installed, a modern browser is all you need for recording, download, and conversion.
-
-**Recording continues offline with no computer or phone connected.** After you start a session, the ESP32 writes observations directly to the base’s SD card and stops automatically after the selected duration. You can close the browser, disconnect Wi-Fi, or turn off your computer. Keep the base powered and the antenna stationary, then reconnect later to download the recording.
-
-The converter provides two export paths from the same capture.
-
-| OPUS workflow | Export | Purpose |
-|---|---|---|
-| Current production OPUS | RINEX 2.11 | GPS L1/L2 observations. This project’s exports have produced successful OPUS Static solutions. |
-| Next-generation OPUS, currently in beta | RINEX 3.04 | Retains supported observations from multiple constellations, including recorded L5, for testing the upcoming multi-GNSS workflow. |
-
-NOAA is evaluating its next-generation OPUS service for future production use through the beta site. Check the beta site’s current requirements and service notices before testing RINEX 3.04. Keep the original UBX so you can export it again as the service evolves. [Production OPUS](https://www.ngs.noaa.gov/OPUS/) · [OPUS beta](https://beta.ngs.noaa.gov/OPUS/)
-
-The RTK setup operates offline. The base and each rover use a WeMos D1 Mini ESP32, and each ESP32 hosts its own Wi-Fi access point for its dashboard. The base broadcasts RTCM corrections over LoRa to one or more rovers using matching radio settings and the shared rover address. Each rover’s ZED-X20P applies the corrections and streams position over its own USB port. Recording, downloads, and RINEX conversion also work offline. Internet access is only needed when you submit the RINEX file to NOAA OPUS.
-
-**Receiver choice.** I built and tested the base and rover with the ZED-X20P. The [u-blox ZED-F9P-05B](https://content.u-blox.com/sites/default/files/documents/ZED-F9P-05B_DataSheet_UBXDOC-963802114-12824.pdf) would be a strong alternative for OPUS Static because it provides the raw GPS L1/L2 observations the converter needs. Both firmware builds enable L5 on the X20P, so switching to this F9P model would require adjusting the signal settings and testing both units.
+The base broadcasts RTCM corrections over LoRa to **one or more rovers**. Each ESP32 hosts its own Wi-Fi access point and dashboard. RTK, recording, downloads, and conversion all work offline. Only the OPUS submission needs internet access.
 
 [Base station](#base-station) · [Rover](#rover) · [Build options](#build-options) · [Credits](#credits) · [License](#license)
 
 ## Base station
 
-The base records raw ZED-X20P observations directly to microSD. Start a session from its webpage, leave the antenna stationary, and reconnect when recording finishes. **LoRa corrections pause during raw recording** and resume after the receiver returns to base mode.
+**The ESP32 serves the recording controls and converter from its own webpage.** Once you’ve flashed the firmware, a modern browser is all you need.
 
-```text
-ZED-X20P observations -> base microSD (.ubx) -> download over base Wi-Fi
-    -> select the UBX on the ESP32 survey page -> browser creates RINEX
-    -> switch to internet access -> upload RINEX to NOAA OPUS
-```
+1. **Record offline.** Select **Open survey page** and set the recording duration. For OPUS Static, allow more than two hours. The ESP32 saves raw u-blox observations to microSD and stops automatically. **Once recording starts, you can disconnect your phone or computer.** Keep the base powered and the antenna stationary.
+2. **Convert in your browser.** Reconnect, download the UBX file and diagnostic JSON, then select both on the survey page to export RINEX.
+3. **Submit to OPUS.** Connect to the internet, upload the RINEX file, and review NOAA’s emailed report.
 
-In field validation, RINEX 2.11 exports at 10-second and 30-second intervals from the same recording both produced production OPUS Static solutions. Their coordinates agreed at the precision printed in the reports.
+**LoRa corrections pause during recording** and resume when the receiver returns to base mode.
 
-The browser workflow brings capture and conversion into one interface. For comparison, Septentrio documents an AsteRx workflow that converts downloaded SBF logs using an installed RxTools application, either SBF Converter or `sbf2rin`. Here, opening the base webpage also loads the converter. [Septentrio RxTools manual, chapter 4](https://www.septentrio.com/system/files/support/rxtools_v25.0.0_user_manual.pdf#page=90) · [AsteRx SB3 Pro+ reference guide](https://www.septentrio.com/system/files/support/asterx_sb3_pro_firmware_v4.10.1_reference_guide.pdf#page=40)
+| OPUS workflow | RINEX export |
+|---|---|
+| [Production OPUS Static](https://www.ngs.noaa.gov/OPUS/) | **RINEX 2.11** (GPS L1/L2). Use 30-second intervals. NOAA reported the same coordinates for 10- and 30-second exports of the same recording. |
+| [Multi-GNSS OPUS beta](https://beta.ngs.noaa.gov/OPUS/) | **RINEX 3.04** preserves signals from multiple constellations, including L5 when recorded. Check beta requirements and keep the UBX for future exports. |
+
+For comparison, Septentrio’s [AsteRx](https://www.septentrio.com/system/files/support/asterx_sb3_pro_firmware_v4.10.1_reference_guide.pdf#page=40) workflow uses installed [RxTools software](https://www.septentrio.com/system/files/support/rxtools_v25.0.0_user_manual.pdf#page=90) to convert SBF logs. Here, the converter loads with the survey page.
 
 <img src="docs/photos/base.jpg" alt="Tripod-mounted base with survey antenna, electronics enclosure and USB power bank" width="420">
 
 ### Why survey a stationary base with OPUS?
 
-An RTK fix tells you where the rover is relative to the base. A one-meter error in the base coordinates can shift the entire rover track by a meter.
+RTK measures the rover’s position relative to the base. A one-meter error in the base coordinates can shift the entire rover track by a meter.
 
-[NOAA OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) uses your RINEX file and reference station data to determine the base position. **Survey each site in the same reference frame and epoch so you can switch bases without remapping boundaries.** Reuse a site’s coordinates whenever the antenna returns to the same point and height.
+OPUS compares your observations with data from reference stations. Survey each site in the same reference frame and epoch to **switch bases without remapping boundaries**. Reuse a site’s coordinates when the antenna returns to the same point and height.
 
-**[Save the antenna reference point (ARP)](docs/SURVEY.md#11-save-the-antenna-position)** on the dashboard. Add the antenna height you entered in OPUS to the reported ellipsoid height (`EL HGT`). For example, **150.000 m + 1.500 m = 151.500 m**. If you entered zero, use `EL HGT` unchanged.
+[Save the antenna reference point (ARP)](docs/SURVEY.md#11-save-the-antenna-position) on the dashboard. Add the antenna height you entered in OPUS to the reported ellipsoid height (`EL HGT`). For example, **150.000 m + 1.500 m = 151.500 m**. If you entered zero, use `EL HGT` unchanged.
 
-**For local work, survey-in may be enough.** [See how I use a tree to realign my mower’s map](#relative-rtk-without-an-opus-survey) when a new survey-in shifts the coordinates.
+**OPUS is optional for local work.** See how I [use survey-in and a tree to align my mower’s map](#relative-rtk-without-an-opus-survey).
 
 ### Parts
 
-| Qty | Part | Detail |
+| Qty | Part | Notes |
 |---:|---|---|
-| 1 | WeMos D1 Mini ESP32 | PlatformIO board `wemos_d1_mini32`, with USB data cable |
-| 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871. Connect UART1 to the base ESP32. |
-| 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use coax with a TNC male plug at the antenna. Measure the antenna reference-point height above the mark. |
-| 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | SX1276 radio on the ESP32 SPI bus. Transmits RTCM corrections to one or more rovers. |
-| 1 | [Adafruit MicroSD card breakout board+](https://www.adafruit.com/product/254) | Product 254. Connect to the base ESP32 over HSPI as shown below. |
-| 1 | 16 GB microSDHC card | Format as FAT32 and reserve it for survey recordings. |
-| 1 set | Power supply, wiring, enclosure, and stable antenna mount | The pictured base uses a USB power bank and tripod. Size the 3.3 V supply for radio transmit peaks. |
+| 1 | WeMos D1 Mini ESP32 | `wemos_d1_mini32` and USB data cable |
+| 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871, UART1 to ESP32 |
+| 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use a TNC male plug at the antenna and measure ARP height above the mark. |
+| 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | SX1276 transmitter, SPI |
+| 1 | [Adafruit microSD breakout #254](https://www.adafruit.com/product/254) | HSPI |
+| 1 | 16 GB microSDHC card | FAT32, dedicated to surveys |
+| 1 set | Power supply, wiring, enclosure, stable mount | USB power bank and tripod shown. Allow for radio transmit peaks on the 3.3 V supply. |
+
+> [!WARNING]
+> Back up recordings before reusing the card. While idle, the base may automatically format a full, unformatted, or unusable card, erasing its files.
 
 ### Wiring
 
@@ -89,58 +80,54 @@ Adafruit #254 microSD               WeMos D1 Mini ESP32 (HSPI)
   3V, CD                            leave open with this 5 V hookup
 ```
 
-Use 3.3 V logic and common ground. Power the GNSS breakout through its specified supply input. Leave X20P `D_SEL` open/high for UART1. Wire SD clock to **TMS / GPIO14**. The ESP32 header marked **CLK** serves internal flash. Fit the LoRa antenna before powering the radio.
+Use 3.3 V logic and a common ground. Power the GNSS breakout through its specified input, leave `D_SEL` open/high for UART1, and attach the LoRa antenna before powering up.
+
+**Wire the SD clock to TMS / GPIO14.** The header pin marked **CLK** serves the ESP32’s internal flash.
 
 ### Build and flash
 
-1. Install PlatformIO Core or PlatformIO IDE for VS Code. Open the directory containing `platformio.ini`. Connect the **base ESP32 USB** to the computer using a data cable.
-2. Run `pio device list` to identify the base ESP32 port. Replace `COM47` below with that port, then run the upload command. The second command opens an optional serial monitor. In VS Code, the equivalent upload task is **PlatformIO → Project Tasks → base → General → Upload** with only the intended ESP32 connected.
+Connect the **base ESP32** by USB. From the [PlatformIO project folder](#build-options), run `pio device list` and replace `COM47` with the listed port. The monitor command is optional.
 
-   ```sh
-   pio run -e base -t upload --upload-port COM47
-   pio device monitor --port COM47 --baud 115200
-   ```
+```sh
+pio run -e base -t upload --upload-port COM47
+pio device monitor --port COM47 --baud 115200
+```
 
-3. After flashing, join **RTK-BASE** with the release setup password **x20p-base-setup** and open [the base dashboard](http://192.168.4.1/). For ordinary RTK, check receiver status, base position, and RTCM transmissions. For raw recording, select **Open survey page**.
-
-Use a dedicated card with room for the session. The firmware may automatically format a detected card that is full, unformatted, or unusable while idle, erasing its files. Download recordings you want to keep. Follow the [Illustrated OPUS guide](docs/SURVEY.md) for recording, conversion, and submission.
+Join **RTK-BASE** with `x20p-base-setup` and open [the base dashboard](http://192.168.4.1/). Check receiver status, base position, and RTCM transmissions. For an OPUS recording, select **Open survey page**.
 
 ## Rover
 
-Each rover receives the base’s RTCM stream over LoRa, reassembles and checks the frames, and passes the corrections to its ZED-X20P. Several rovers can listen to the same base simultaneously using the supplied rover firmware and matching radio settings. Connect the ZED-X20P’s USB port to a Raspberry Pi or another host to read **NMEA GGA and RMC position messages at 10 Hz**. The rover ESP32’s Wi-Fi access point provides local dashboard access.
+Each rover reassembles and checks the RTCM frames before forwarding them to its ZED-X20P. All rovers use the same radio settings and shared rover address.
+
+Connect the **ZED-X20P USB port** to a Raspberry Pi or another host for **NMEA GGA and RMC at 10 Hz**. Use the **ESP32 USB port** for flashing and console output.
 
 <img src="docs/photos/rover.jpg" alt="Mobile rover with a disc GNSS antenna mounted above the blue electronics enclosure" width="720">
 
-*Third-generation autonomous mower with four-wheel, non-skid-steer drive and Kalman fusion of GNSS, IMU, wheel odometry, and lidar-inertial odometry for robust positioning in GNSS-denied areas.*
+*My third-generation autonomous mower uses four-wheel drive without skid steering. A Kalman filter combines GNSS, IMU, wheel odometry, and lidar-inertial odometry to maintain positioning when GNSS drops out.*
 
 ### Relative RTK without an OPUS survey
 
-For some mowing sessions, I let the **base** complete survey-in, wait for a fixed RTK solution at the **rover**, then back the mower against the same tree in the same spot and orientation. That parked position is known in the mower’s saved map. The mower software calculates the difference between the saved position and today’s measured position and applies that offset throughout the session.
+A fresh base survey-in can shift the mower’s coordinates between sessions. Once the rover has an RTK fix, I back the mower against a tree, matching the spot and heading I used when mapping the yard. The mower software converts latitude, longitude, and height to local Cartesian coordinates in meters, then applies one offset for the session.
 
 ```text
-Rover latitude / longitude / height
-    -> convert to local Cartesian meters on the map's axes
-    -> add this session's offset
-    -> position in the mower's autonomous operating coordinate system
-
 offset         = saved position at tree - measured position at tree
 mower position = current Cartesian position + offset
 ```
 
-For example, if the parked antenna belongs at (12.0, 8.0) m in the map and reads (12.7, 7.6) m today, add (-0.7, +0.4) m to each position this session. Use the same projection, axis directions, and point on the mower each time. Returning with the same heading matters when the GNSS antenna sits forward of the bumper touching the tree. A single reference point corrects translation only. The mower software must already know the map orientation, or establish it using heading or a second known point. This alignment happens on the mower’s host after it receives GNSS output.
+If the saved position is **(12.0, 8.0) m** and today’s reading is **(12.7, 7.6) m**, add **(−0.7, +0.4) m** to each reading.
 
-This lets the mower reuse its yard map after a fresh base survey-in. For shared maps, multiple bases, or boundaries surveyed by another system, an OPUS-surveyed base can tie rover positions to the same geodetic reference as the map.
+Use the same projection, axes, and antenna reference point each time. **One point corrects translation only.** If the map orientation is unknown, use a heading or a second known point.
 
 ### Parts
 
-| Qty | Part | Detail |
+| Qty | Part | Notes |
 |---:|---|---|
-| 1 | WeMos D1 Mini ESP32 | Same board target as the base, with USB data cable for flashing |
-| 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871. UART1 receives corrections and the receiver USB port outputs NMEA. |
-| 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use coax with a TNC male plug at the antenna and mount it with a clear sky view. |
-| 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | Receives RTCM corrections. Use the same radio settings as the base. |
-| 1 set | Regulated supply, wiring, and mount | Common ground across ESP32, GNSS and radio |
-| Optional | USB host and second USB data cable | A Raspberry Pi can read NMEA from the receiver. The ESP32 runs the RTK link independently. |
+| 1 | WeMos D1 Mini ESP32 | `wemos_d1_mini32` and USB data cable |
+| 1 | [SparkFun ZED-X20P (Qwiic) breakout](https://www.sparkfun.com/sparkfun-allband-gnss-rtk-breakout-zed-x20p-qwiic.html) | GPS-28871, UART1 for corrections, USB for NMEA |
+| 1 | [SparkFun SPK6618H L1/L2/L5 survey antenna](https://www.sparkfun.com/gnss-multi-band-l1-l2-l5-surveying-antenna-tnc-spk6618h.html) | GPS-21801. Use a TNC male plug at the antenna and mount it with a clear sky view. |
+| 1 each | [NiceRF LoRa1276-915 module](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) and matched antenna | SX1276 receiver, SPI |
+| 1 set | Regulated supply, wiring, mount | Common ground for ESP32, receiver, and radio |
+| Optional | USB host and second USB data cable | For reading NMEA. The RTK link runs independently. |
 
 ### Wiring
 
@@ -166,65 +153,64 @@ WeMos D1 Mini ESP32 USB <--- USB data ---> computer       (firmware / console)
 ZED-X20P USB            ---- USB NMEA ---> Raspberry Pi   (position output)
 ```
 
-Use 3.3 V UART signals, leave `D_SEL` open/high, and follow the breakout’s supply specification. When the USB host powers the receiver, join the grounds and UART signals and keep independent regulator outputs separate. Fit the LoRa antenna before applying power.
+Use 3.3 V UART signals and leave `D_SEL` open/high. Follow the GNSS breakout’s power specifications. If USB powers the receiver, connect UART and ground but keep regulator outputs separate. Attach the LoRa antenna before powering up.
 
 ### Build and flash
 
-1. Open the project in PlatformIO as described for the base. Connect the **rover ESP32 USB** and find its port with `pio device list`. Replace `COM12` below with that port, then run the upload command. The second command opens an optional serial monitor. In VS Code, the equivalent upload task is **PlatformIO → Project Tasks → rover → General → Upload** with only the intended ESP32 connected.
+Connect the **rover ESP32** by USB. From the [PlatformIO project folder](#build-options), run `pio device list` and replace `COM12` with the listed port. The monitor command is optional.
 
-   ```sh
-   pio run -e rover -t upload --upload-port COM12
-   pio device monitor --port COM12 --baud 115200
-   ```
+```sh
+pio run -e rover -t upload --upload-port COM12
+pio device monitor --port COM12 --baud 115200
+```
 
-2. After flashing, join **RTK-ROVER** with the release setup password **x20p-rover-setup** and open [the rover dashboard](http://192.168.4.1/). With the base transmitting, check that received packets and forwarded RTCM frames increase. Monitor correction age and RTK float/fixed status.
-3. To read position on Linux, connect **ZED-X20P USB** to the host, identify the receiver under `/dev/serial/by-id/`, and open that device to read GGA/RMC sentences.
+Join **RTK-ROVER** with `x20p-rover-setup` and open [the rover dashboard](http://192.168.4.1/). With the base transmitting, check that packet and forwarded RTCM counts rise. Monitor correction age and RTK float/fixed status.
+
+On Linux, find the **ZED-X20P USB** device under `/dev/serial/by-id/` to read GGA and RMC.
 
 ## Build options
 
-Run these commands from the directory containing `platformio.ini`. PlatformIO installs the ESP32 Arduino framework and role-specific dependencies on first build.
+Install PlatformIO Core or PlatformIO IDE for VS Code and open the folder containing [`platformio.ini`](platformio.ini). PlatformIO installs dependencies automatically and bundles the dashboard with each build.
 
-| Build | Command | Application image |
+| Target | Command | Output |
 |---|---|---|
-| Base only | `pio run -e base` | `.pio/build/base/firmware.bin` |
-| Rover only | `pio run -e rover` | `.pio/build/rover/firmware.bin` |
-| Both | `pio run -e base -e rover` | Both files above |
-| Project defaults | `pio run` | Both, as shipped |
+| Base | `pio run -e base` | `.pio/build/base/firmware.bin` |
+| Rover | `pio run -e rover` | `.pio/build/rover/firmware.bin` |
+| Both | `pio run -e base -e rover` | Both images above |
+| Default | `pio run` | Targets listed in `default_envs` |
 
-To choose what a plain `pio run` builds, edit the existing `[platformio]` section. Set `default_envs` to `base`, `rover`, or the comma-separated pair shown here.
+`pio run` builds both images by default. For one target, change `default_envs` to `base` or `rover` in the existing `[platformio]` section.
 
 ```ini
 [platformio]
 default_envs = base, rover
 ```
 
-Building both creates two independent images. **Flash each ESP32 with its named environment and port.** On Linux or macOS substitute the serial device path for the Windows COM port. Close an open serial monitor before uploading. The base build embeds the browser UI automatically.
-
-The release download includes separate `base-ota.bin` and `rover-ota.bin` application images for the **Firmware update** panel of a board already running this dashboard. For a blank board use the USB PlatformIO commands above, which also install the bootloader and partition table.
+- **First flash.** Use the [base](#build-and-flash) or [rover](#build-and-flash-1) USB commands to install the bootloader, partition table, and application. Close the serial monitor first. On Linux or macOS, replace the COM port with the device path.
+- **VS Code.** Connect only the intended ESP32 and choose **PlatformIO → Project Tasks → base or rover → General → Upload**.
+- **Dashboard updates.** On a board already running this dashboard, open **Firmware update** and select the matching [release image](https://github.com/thefatmoop/esp32-x20p-rtk/releases) (`base-ota.bin` or `rover-ota.bin`).
 
 ### Radio choice
 
-I used SX1276 modules because I already had a bunch lying around. For a new design, I would choose an **LR2021** for its potential to improve the radio link budget. It offers up to +22 dBm transmit power and better published receive sensitivity than the NiceRF SX1276 module used here. The benefit depends on the module, radio settings, antennas, and permitted transmit power. [Semtech LR2021](https://www.semtech.com/products/wireless-rf/lora-plus/lr2021) · [NiceRF LoRa1276-915](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html)
+The default channel is **927.000 MHz** with 250 kHz bandwidth and 20 dBm transmit power. Check local limits before transmitting. Set radio parameters and your own Wi-Fi passphrases in [AppConfig.h](include/AppConfig.h). If you change the channel, rebuild and update the base and all rovers together.
 
-This firmware uses RadioHead’s SX1276 driver. Using an LR2021 requires a compatible driver and wiring changes.
+I used [SX1276 modules](https://www.nicerf.com/lora-module/sx1276-lora-module-lora1276.html) because I had a bunch lying around. For a new design, I’d choose the [Semtech LR2021](https://www.semtech.com/products/wireless-rf/lora-plus/lr2021) for its higher transmit power (up to +22 dBm) and better published sensitivity. Link budget gains depend on the setup and local power limits. Switching requires a compatible driver and wiring changes.
 
-The base and rover share the radio settings in [AppConfig.h](include/AppConfig.h). The defaults are **927.000 MHz**, 250 kHz bandwidth, and 20 dBm transmit power. Check which settings are permitted at your location before transmitting. If you change the channel, rebuild and update the base and every rover together so they stay on the same frequency. Set your own dashboard Wi-Fi passphrases in the same file before field deployment.
+### Receiver choice
+
+I tested both units with the ZED-X20P. The [u-blox ZED-F9P-05B](https://content.u-blox.com/sites/default/files/documents/ZED-F9P-05B_DataSheet_UBXDOC-963802114-12824.pdf) is a strong candidate for OPUS Static because it provides raw GPS L1/L2 observations. Both builds enable L5 on the X20P. Switching to the F9P requires adjusting the signal settings and testing both units.
 
 ## Credits
 
-[@thefatmoop](https://github.com/thefatmoop) built the base and rover, developed the firmware and browser-based UBX-to-RINEX converter, and tested the recording and submission workflow with NOAA OPUS.
+[@thefatmoop](https://github.com/thefatmoop) built the base and rover, wrote the firmware and converter, and tested the workflow with [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/).
 
 | Contribution | Credits |
 |---|---|
-| Firmware and build tools | [PlatformIO](https://platformio.org/) builds both firmware images using Espressif’s [Arduino-ESP32](https://github.com/espressif/arduino-esp32) framework. |
-| LoRa and storage | Mike McCauley’s [RadioHead](https://www.airspayce.com/mikem/arduino/RadioHead/) handles the radio link. Bill Greiman’s [SdFat](https://github.com/greiman/SdFat) lets the base record to microSD. |
-| Converter validation | [RTKLIB](https://github.com/tomojitakasu/RTKLIB) and [RTKLIB Explorer](https://github.com/rtklibexplorer/RTKLIB) provided reference conversions. [GeoRinex](https://github.com/geospace-code/georinex) independently read the exports. The [pyubx2 project](https://github.com/semuconsulting/pyubx2/blob/c0ad044056b6357c1538c813f1456ada3b00beec/tests/pygpsdata-RXMRAWX.log) provided a sample RAWX recording. |
-| Survey processing | NOAA’s National Geodetic Survey operates [OPUS](https://www.ngs.noaa.gov/OPUS/), which processed the test submissions. The [survey guide](docs/SURVEY.md) shows its upload interface. |
-
-The validation tools were used during development. You only need a modern browser to convert a recording.
+| Build tools and framework | [PlatformIO](https://platformio.org/) and Espressif’s [Arduino-ESP32](https://github.com/espressif/arduino-esp32) |
+| Radio and storage | Mike McCauley’s [RadioHead](https://www.airspayce.com/mikem/arduino/RadioHead/) and Bill Greiman’s [SdFat](https://github.com/greiman/SdFat) |
+| Reference conversions | [RTKLIB](https://github.com/tomojitakasu/RTKLIB) and [RTKLIB Explorer](https://github.com/rtklibexplorer/RTKLIB) |
+| RINEX validation and test data | [GeoRinex](https://github.com/geospace-code/georinex) and a [pyubx2 RAWX recording](https://github.com/semuconsulting/pyubx2/blob/c0ad044056b6357c1538c813f1456ada3b00beec/tests/pygpsdata-RXMRAWX.log) |
 
 ## License
 
-Copyright © 2026 [thefatmoop](https://github.com/thefatmoop).
-
-You may use, modify, and redistribute this project under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`). The project comes without warranty. Third-party components retain their own [licenses and notices](docs/THIRD_PARTY.md).
+Copyright © 2026 [thefatmoop](https://github.com/thefatmoop). Licensed under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`), without warranty. Third-party components retain their own [licenses and notices](docs/THIRD_PARTY.md).
