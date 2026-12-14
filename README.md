@@ -4,6 +4,8 @@ NOAA [OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp#accuracy) lets you determine
 
 **This project’s main contribution is a validated UBX-to-RINEX converter that runs entirely in your web browser.** **The ESP32 serves the recording controls and converter from its own webpage.** Capture raw u-blox observations on the base’s SD card, download the UBX file, then select it on that page to produce RINEX. Once the firmware is installed, a modern browser is all you need for recording, download, and conversion.
 
+At the time of release, I’d typically expect to pay **$5,000 or more** for a survey-grade GNSS receiver that makes preparing an OPUS submission this easy.
+
 **Recording continues offline with no computer or phone connected.** After you start a session, the ESP32 writes observations directly to the base’s SD card and stops automatically after the selected duration. You can close the browser, disconnect Wi-Fi, or turn off your computer. Keep the base powered and the antenna stationary, then reconnect later to download the recording.
 
 The converter provides two export paths from the same capture.
@@ -41,9 +43,11 @@ RTK measures the rover’s position relative to the base. The coordinate the bas
 
 NOAA’s **Online Positioning User Service (OPUS)** uses observations from a stationary antenna and continuously operating reference stations to estimate the position of your survey mark in a published geodetic reference frame. You upload the RINEX file after the recording finishes. NOAA processes it and emails a position and quality report. The real-time LoRa link works independently of this service. [How NOAA OPUS works](https://www.ngs.noaa.gov/OPUS/about.jsp)
 
-For a permanent installation, survey the base, review the OPUS solution, then open **Base antenna position** on the dashboard and choose **Specified antenna position**. Enter the **antenna reference point (ARP)** coordinates in the intended reference frame. For latitude/longitude input, use ellipsoid height. The dashboard does not transform reference frames.
+After reviewing the OPUS solution, open **Base antenna position** on the dashboard and choose **Specified antenna position**. The base needs the coordinates of the **antenna reference point (ARP)** in your chosen reference frame. The dashboard does not transform reference frames.
 
-When you enter a nonzero antenna height in OPUS, the reported coordinates describe the mark below the antenna. Account for that height before saving the antenna position. Select **Save and use antenna position** to reuse the position after restarts and keep rover tracks and mapped boundaries tied to the same reference.
+Choose **Latitude / longitude / height**. If you entered a nonzero antenna height in OPUS, the report gives the position of the mark below the antenna. Add the antenna height you entered in OPUS to the mark’s ellipsoid height (`EL HGT`). For example, if the mark is at **150.000 m** and the ARP is **1.500 m** directly above it, enter **151.500 m**. If you entered **0.000 m** in OPUS, `EL HGT` already refers to the ARP. Use it as given.
+
+Select **Save and use antenna position** to reuse the position after restarts. The [illustrated guide](docs/SURVEY.md#11-save-the-antenna-position) walks through both height cases and the ECEF option.
 
 **You can relocate the base and keep using the same surveyed boundaries and rover maps.** Enter the correct antenna coordinate at the new location in the same reference frame. If you return to a previously surveyed mount at the same antenna height, you can reuse its coordinate. A new location needs a coordinate established by OPUS or another survey method. Keeping those coordinates tied to a common reference lets you move the base without remapping the operating area.
 
@@ -212,4 +216,4 @@ I used SX1276 modules because I already had a bunch lying around. For a new desi
 
 This firmware uses RadioHead’s SX1276 driver. Using an LR2021 requires a compatible driver and wiring changes.
 
-The base and rover radio settings are defined in [AppConfig.h](include/AppConfig.h). The supplied configuration uses **928.4 MHz**, 250 kHz bandwidth, and 20 dBm transmit power. Select a frequency, bandwidth, and power permitted at your location, then rebuild both roles with matching settings. Set your own dashboard Wi-Fi passphrases in the same file before field deployment.
+The base and rover share the radio settings in [AppConfig.h](include/AppConfig.h). The defaults are **927.000 MHz**, 250 kHz bandwidth, and 20 dBm transmit power. Check which settings are permitted at your location before transmitting. If you change the channel, rebuild and update the base and every rover together so they stay on the same frequency. Set your own dashboard Wi-Fi passphrases in the same file before field deployment.

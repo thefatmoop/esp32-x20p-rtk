@@ -45,7 +45,7 @@ constexpr uint8_t kLoRaDio0Pin = 27;
 // Fixed center frequency for both ends of the correction link. Confirm that
 // this frequency and power are authorized for the deployment location.
 // false selects PA_BOOST, which is used by common SX1276/RFM95 modules.
-constexpr float kLoRaFrequencyMHz = 928.4F;
+constexpr float kLoRaFrequencyMHz = 927.0F;
 constexpr int8_t kLoRaTxPowerDbm = 20;
 constexpr bool kLoRaUseRfo = false;
 

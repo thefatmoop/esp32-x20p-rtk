@@ -26,7 +26,9 @@ Wait for **SD card ready** and **GNSS date and time are ready**. Check that the 
 
 ## 4. Start recording
 
-For the pictured SparkFun SPK6618H, the survey page defaults to NGS antenna model `SFESPK6618H` and radome `NONE`. If you use another antenna, enter its NGS model and radome code. Measure the vertical height from the survey mark to the antenna reference point (ARP) and enter it in **ARP height above mark (meters)**. Use the same model and height when submitting to OPUS.
+For the pictured SparkFun SPK6618H, the survey page defaults to NGS antenna model `SFESPK6618H` and radome `NONE`. If you use another antenna, enter its NGS model and radome code.
+
+Measure the vertical distance from the survey mark to the antenna reference point (ARP) and enter it in **ARP height above mark (meters)**. For example, enter **1.500** if the ARP sits 1.500 m above the mark. The **0.000 m** example below gives a solution at the ARP itself. Use the same model and height when submitting to OPUS.
 
 Set **Automatically finish after (hours)** to your intended recording duration, then select **Start recording**.
 
@@ -80,4 +82,19 @@ The screenshot shows the antenna selection for the pictured hardware. Supply you
 
 The upload confirmation means NOAA received the file. Wait for the processing email and check whether it contains a solution or a rejection. Read any alerts and warnings, then review the antenna model and height, observation span, percentage of observations used, percentage of ambiguities fixed, overall RMS, and coordinate spread. Check the reported reference frame and epoch before using the coordinates. Investigate any rejection or questionable quality indicators. [NOAA’s guidance on solution quality](https://www.ngs.noaa.gov/OPUS/about.jsp#accuracy)
 
-To use an accepted solution for the base, reconnect to its dashboard, open **Base antenna position**, and choose **Specified antenna position**. The base needs the antenna reference point coordinates. With a nonzero ARP height, OPUS reports the mark below the antenna, so account for that height first. Follow the [README’s instructions for saving the base position](../README.md#why-survey-a-stationary-base-with-opus), including reference frame and ellipsoid height, then select **Save and use antenna position**.
+## 11. Save the antenna position
+
+Reconnect to the base dashboard, open **Base antenna position**, and choose **Specified antenna position**. The base needs the coordinates of the antenna reference point (ARP). Use one reference frame throughout. For a standard GNSS/ITRF setup, use the **ITRF2020** column of the OPUS report.
+
+Choose **Latitude / longitude / height**. For an antenna centered over the mark, enter the reported latitude and longitude in decimal degrees. Use negative values for west longitude and south latitude. Calculate **ARP ellipsoid height (m)** using the antenna height you entered in OPUS.
+
+| Antenna height entered in OPUS | What the reported `EL HGT` describes | Value to save on the base |
+|---|---|---|
+| 1.500 m | The mark below the antenna | 150.000 m + 1.500 m = **151.500 m** |
+| 0.000 m | The ARP itself | Use `EL HGT` unchanged, **151.500 m** for the same example |
+
+Use **EL HGT** (ellipsoid height). **ORTHO HGT** uses a different vertical reference. If you choose **ECEF X / Y / Z**, enter only coordinates that already describe the ARP. Never add the measured antenna height directly to ECEF Z.
+
+The screen below shows example coordinates. Enter your own survey results and estimated accuracy, then select **Save and use antenna position**. The base will reuse the saved coordinates on restart. If you move the antenna or change its mounting height, [update the position for the new setup](../README.md#why-survey-a-stationary-base-with-opus).
+
+![Base antenna position form with the calculated ARP ellipsoid height of 151.500 m](survey/11-save-position.png)
