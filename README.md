@@ -1,6 +1,6 @@
 # ZED-X20P RTK base and rover
 
-NOAA [OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp#accuracy) lets you determine a stationary GNSS base’s position using established reference stations. Saving and reusing that position helps rover coordinates stay consistent across restarts and agree with other bases and maps in the same reference frame. Follow the [Illustrated OPUS guide](docs/SURVEY.md) to record raw observations, convert them to RINEX, and submit the file to NOAA.
+NOAA [OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) lets you determine a stationary GNSS base’s position using established reference stations. Saving and reusing that position helps rover coordinates stay consistent across restarts and agree with other bases and maps in the same reference frame. Follow the [Illustrated OPUS guide](docs/SURVEY.md) to record raw observations, convert them to RINEX, and submit the file to NOAA.
 
 **This project’s main contribution is a validated UBX-to-RINEX converter that runs entirely in your web browser.** **The ESP32 serves the recording controls and converter from its own webpage.** Capture raw u-blox observations on the base’s SD card, download the UBX file, then select it on that page to produce RINEX. Once the firmware is installed, a modern browser is all you need for recording, download, and conversion.
 
@@ -16,6 +16,8 @@ The converter provides two export paths from the same capture.
 NOAA is evaluating its next-generation OPUS service for future production use through the beta site. Check the beta site’s current requirements and service notices before testing RINEX 3.04. Keep the original UBX so you can export it again as the service evolves. [Production OPUS](https://www.ngs.noaa.gov/OPUS/) · [OPUS beta](https://beta.ngs.noaa.gov/OPUS/)
 
 The RTK setup operates offline. The base and each rover use a WeMos D1 Mini ESP32, and each ESP32 hosts its own Wi-Fi access point for its dashboard. The base broadcasts RTCM corrections over LoRa to one or more rovers using matching radio settings and the shared rover address. Each rover’s ZED-X20P applies the corrections and streams position over its own USB port. Recording, downloads, and RINEX conversion also work offline. Internet access is only needed when you submit the RINEX file to NOAA OPUS.
+
+**Receiver choice.** I built and tested the base and rover with the ZED-X20P. The [u-blox ZED-F9P-05B](https://content.u-blox.com/sites/default/files/documents/ZED-F9P-05B_DataSheet_UBXDOC-963802114-12824.pdf) would be a strong alternative for OPUS Static because it provides the raw GPS L1/L2 observations the converter needs. Both firmware builds enable L5 on the X20P, so switching to this F9P model would require adjusting the signal settings and testing both units.
 
 [Base station](#base-station) · [Rover](#rover) · [Build options](#build-options) · [Credits](#credits) · [License](#license)
 
