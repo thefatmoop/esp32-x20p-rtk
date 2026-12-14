@@ -1,6 +1,6 @@
 # ZED-X20P RTK base and rover
 
-**This project’s main contribution is a validated UBX-to-RINEX converter that runs entirely in your browser.** [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) uses the resulting RINEX file to determine your base position so rover tracks line up across sessions. Follow the [Illustrated OPUS guide](docs/SURVEY.md) from power-up to saved coordinates.
+**Survey your RTK base station with [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) using about four hours of raw GNSS data.** Keep the antenna stationary while the ESP32 records a UBX file. Download the file and run this project’s **validated UBX-to-RINEX converter** in your browser. Upload the resulting RINEX file to OPUS, and NOAA will email you a precise position you can reuse across sessions. [Illustrated OPUS guide](docs/SURVEY.md)
 
 The base broadcasts RTCM corrections over LoRa to **one or more rovers**. Each ESP32 hosts its own Wi-Fi access point and dashboard. RTK, recording, downloads, and conversion all work offline. Only the OPUS submission needs internet access.
 
