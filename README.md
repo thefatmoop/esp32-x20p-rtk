@@ -1,8 +1,12 @@
 # ZED-X20P RTK base and rover
 
-**Survey your RTK base station with [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) using about four hours of raw GNSS data.** Keep the antenna stationary while the ESP32 records a UBX file. Download the file and run this project’s **validated UBX-to-RINEX converter** in your browser. Upload the resulting RINEX file to OPUS, and NOAA will email you a precise position you can reuse across sessions. [Illustrated OPUS guide](docs/SURVEY.md)
+I built this **offline RTK base station and rover** to guide my autonomous mower. When I map the edge of the lawn, I want the mower to find that same edge next week, even after the base restarts. Surveying the base with [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) helps keep those coordinates consistent. I’ve included the firmware, parts lists, and wiring diagrams for both units, along with an [Illustrated OPUS guide](docs/SURVEY.md).
 
-The base broadcasts RTCM corrections over LoRa to **one or more rovers**. Each ESP32 hosts its own Wi-Fi access point and dashboard. RTK, recording, downloads, and conversion all work offline. Only the OPUS submission needs internet access.
+Both units use a u-blox ZED-X20P GNSS receiver, an SX1276 radio, and a WeMos D1 Mini ESP32 that hosts its own Wi-Fi access point and dashboard. The stationary base broadcasts RTCM corrections over LoRa to **one or more rovers**. Each rover combines those corrections with its own satellite measurements and streams its position over USB.
+
+Real-time kinematic (RTK) positioning measures the rover’s location relative to the base. A fresh survey-in can shift the base’s estimated position and move the entire rover track on the map. For a single yard, I can [realign the map using a tree](#relative-rtk-without-an-opus-survey). With OPUS, I can save a precise base position and reuse it whenever the antenna returns to the same spot and height.
+
+**This project’s main contribution is a validated UBX-to-RINEX converter that runs entirely in your browser.** Keep the antenna stationary while the ESP32 records about four hours of raw GNSS data to microSD. Download the UBX file and convert it to RINEX on the base’s webpage. Only the upload to OPUS requires internet access. NOAA compares your observations with data from reference stations and emails you a position and quality report.
 
 [Base station](#base-station) · [Rover](#rover) · [Build options](#build-options) · [Credits](#credits) · [License](#license)
 
@@ -202,14 +206,13 @@ I tested both units with the ZED-X20P. The [u-blox ZED-F9P-05B](https://content.
 
 ## Credits
 
-[@thefatmoop](https://github.com/thefatmoop) built the base and rover, wrote the firmware and converter, and tested the workflow with [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/).
-
 | Contribution | Credits |
 |---|---|
 | Build tools and framework | [PlatformIO](https://platformio.org/) and Espressif’s [Arduino-ESP32](https://github.com/espressif/arduino-esp32) |
 | Radio and storage | Mike McCauley’s [RadioHead](https://www.airspayce.com/mikem/arduino/RadioHead/) and Bill Greiman’s [SdFat](https://github.com/greiman/SdFat) |
 | Reference conversions | [RTKLIB](https://github.com/tomojitakasu/RTKLIB) and [RTKLIB Explorer](https://github.com/rtklibexplorer/RTKLIB) |
 | RINEX validation and test data | [GeoRinex](https://github.com/geospace-code/georinex) and a [pyubx2 RAWX recording](https://github.com/semuconsulting/pyubx2/blob/c0ad044056b6357c1538c813f1456ada3b00beec/tests/pygpsdata-RXMRAWX.log) |
+| Survey processing | [NOAA OPUS](https://www.ngs.noaa.gov/OPUS/), operated by the National Geodetic Survey |
 
 ## License
 
