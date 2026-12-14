@@ -39,21 +39,13 @@ The browser workflow brings capture and conversion into one interface. For compa
 
 ### Why survey a stationary base with OPUS?
 
-RTK measures the rover’s position relative to the base. The coordinate the base broadcasts anchors that measurement on the map. If the base’s assigned position shifts a meter east, nearby rover positions can shift roughly a meter east too, even while the rover reports an RTK fixed solution.
+An RTK fix tells you where the rover is relative to the base. A one-meter error in the base coordinates can shift the entire rover track by a meter.
 
-NOAA’s **Online Positioning User Service (OPUS)** uses observations from a stationary antenna and continuously operating reference stations to estimate the position of your survey mark in a published geodetic reference frame. You upload the RINEX file after the recording finishes. NOAA processes it and emails a position and quality report. The real-time LoRa link works independently of this service. [How NOAA OPUS works](https://www.ngs.noaa.gov/OPUS/about.jsp)
+[NOAA OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp) uses your RINEX file and reference station data to determine the base position. **Survey each site in the same reference frame and epoch so you can switch bases without remapping boundaries.** Reuse a site’s coordinates whenever the antenna returns to the same point and height.
 
-After reviewing the OPUS solution, open **Base antenna position** on the dashboard and choose **Specified antenna position**. The base needs the coordinates of the **antenna reference point (ARP)** in your chosen reference frame. The dashboard does not transform reference frames.
+**[Save the antenna reference point (ARP)](docs/SURVEY.md#11-save-the-antenna-position)** on the dashboard. Add the antenna height you entered in OPUS to the reported ellipsoid height (`EL HGT`). For example, **150.000 m + 1.500 m = 151.500 m**. If you entered zero, use `EL HGT` unchanged.
 
-Choose **Latitude / longitude / height**. If you entered a nonzero antenna height in OPUS, the report gives the position of the mark below the antenna. Add the antenna height you entered in OPUS to the mark’s ellipsoid height (`EL HGT`). For example, if the mark is at **150.000 m** and the ARP is **1.500 m** directly above it, enter **151.500 m**. If you entered **0.000 m** in OPUS, `EL HGT` already refers to the ARP. Use it as given.
-
-Select **Save and use antenna position** to reuse the position after restarts. The [illustrated guide](docs/SURVEY.md#11-save-the-antenna-position) walks through both height cases and the ECEF option.
-
-**You can relocate the base and keep using the same surveyed boundaries and rover maps.** Enter the correct antenna coordinate at the new location in the same reference frame. If you return to a previously surveyed mount at the same antenna height, you can reuse its coordinate. A new location needs a coordinate established by OPUS or another survey method. Keeping those coordinates tied to a common reference lets you move the base without remapping the operating area.
-
-**For consistent absolute rover positions, survey each base in the same reference frame and coordinate epoch.** Each base broadcasts its own antenna coordinate, and RTK resolves the rover’s displacement from that base. A rover parked on the same mark should then report matching coordinates when switching between Base A and Base B, within the uncertainty of the base surveys and rover fixes. Check that agreement on a common mark before relying on it.
-
-**OPUS is optional for a local map.** For work in one yard, the base can run **survey-in**, estimate its own position, and start sending corrections. A fresh survey-in can shift the reported rover coordinates between sessions. The [mower example below](#relative-rtk-without-an-opus-survey) shows how a repeatable physical reference can compensate for that shift.
+**For local work, survey-in may be enough.** [See how I use a tree to realign my mower’s map](#relative-rtk-without-an-opus-survey) when a new survey-in shifts the coordinates.
 
 ### Parts
 
