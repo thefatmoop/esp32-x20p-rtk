@@ -4,8 +4,6 @@ NOAA [OPUS](https://www.ngs.noaa.gov/OPUS/about.jsp#accuracy) lets you determine
 
 **This project’s main contribution is a validated UBX-to-RINEX converter that runs entirely in your web browser.** **The ESP32 serves the recording controls and converter from its own webpage.** Capture raw u-blox observations on the base’s SD card, download the UBX file, then select it on that page to produce RINEX. Once the firmware is installed, a modern browser is all you need for recording, download, and conversion.
 
-At the time of release, I’d typically expect to pay **$5,000 or more** for a survey-grade GNSS receiver that makes preparing an OPUS submission this easy.
-
 **Recording continues offline with no computer or phone connected.** After you start a session, the ESP32 writes observations directly to the base’s SD card and stops automatically after the selected duration. You can close the browser, disconnect Wi-Fi, or turn off your computer. Keep the base powered and the antenna stationary, then reconnect later to download the recording.
 
 The converter provides two export paths from the same capture.
