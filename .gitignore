@@ -2,3 +2,15 @@
 .vscode/
 __pycache__/
 src/base/SurveyAssets.h
+
+# Local survey recordings, observation files and reports can reveal the base position.
+*.ubx
+*.ubx.gz
+BASE_*.json
+*_conversion.json
+*.obs
+*.obs.gz
+*.rnx
+*.rnx.gz
+*.[0-9][0-9][oO]
+*.[0-9][0-9][oO].gz

@@ -17,7 +17,7 @@ NOAA is evaluating its next-generation OPUS service for future production use th
 
 The RTK setup operates offline. The base and each rover use a WeMos D1 Mini ESP32, and each ESP32 hosts its own Wi-Fi access point for its dashboard. The base broadcasts RTCM corrections over LoRa to one or more rovers using matching radio settings and the shared rover address. Each rover’s ZED-X20P applies the corrections and streams position over its own USB port. Recording, downloads, and RINEX conversion also work offline. Internet access is only needed when you submit the RINEX file to NOAA OPUS.
 
-[Base station](#base-station) · [Rover](#rover) · [Build options](#build-options)
+[Base station](#base-station) · [Rover](#rover) · [Build options](#build-options) · [Credits](#credits) · [License](#license)
 
 ## Base station
 
@@ -215,3 +215,22 @@ I used SX1276 modules because I already had a bunch lying around. For a new desi
 This firmware uses RadioHead’s SX1276 driver. Using an LR2021 requires a compatible driver and wiring changes.
 
 The base and rover share the radio settings in [AppConfig.h](include/AppConfig.h). The defaults are **927.000 MHz**, 250 kHz bandwidth, and 20 dBm transmit power. Check which settings are permitted at your location before transmitting. If you change the channel, rebuild and update the base and every rover together so they stay on the same frequency. Set your own dashboard Wi-Fi passphrases in the same file before field deployment.
+
+## Credits
+
+[@thefatmoop](https://github.com/thefatmoop) built the base and rover, developed the firmware and browser-based UBX-to-RINEX converter, and tested the recording and submission workflow with NOAA OPUS.
+
+| Contribution | Credits |
+|---|---|
+| Firmware and build tools | [PlatformIO](https://platformio.org/) builds both firmware images using Espressif’s [Arduino-ESP32](https://github.com/espressif/arduino-esp32) framework. |
+| LoRa and storage | Mike McCauley’s [RadioHead](https://www.airspayce.com/mikem/arduino/RadioHead/) handles the radio link. Bill Greiman’s [SdFat](https://github.com/greiman/SdFat) lets the base record to microSD. |
+| Converter validation | [RTKLIB](https://github.com/tomojitakasu/RTKLIB) and [RTKLIB Explorer](https://github.com/rtklibexplorer/RTKLIB) provided reference conversions. [GeoRinex](https://github.com/geospace-code/georinex) independently read the exports. The [pyubx2 project](https://github.com/semuconsulting/pyubx2/blob/c0ad044056b6357c1538c813f1456ada3b00beec/tests/pygpsdata-RXMRAWX.log) provided a sample RAWX recording. |
+| Survey processing | NOAA’s National Geodetic Survey operates [OPUS](https://www.ngs.noaa.gov/OPUS/), which processed the test submissions. The [survey guide](docs/SURVEY.md) shows its upload interface. |
+
+The validation tools were used during development. You only need a modern browser to convert a recording.
+
+## License
+
+Copyright © 2026 [thefatmoop](https://github.com/thefatmoop).
+
+You may use, modify, and redistribute this project under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`). The project comes without warranty. Third-party components retain their own [licenses and notices](docs/THIRD_PARTY.md).
